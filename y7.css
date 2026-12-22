@@ -2,15 +2,16 @@
 :root {
   color-scheme: light;
   --ink: #000;
-  --dim: #666;
-  --line: #d0d0d0;
+  --paper: #d4d4d4;
+  --dim: #444;
+  --line: #999;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   font: 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -45,7 +46,7 @@ a { color: inherit; text-underline-offset: 2px; }
 button, input, select { font: inherit; color: inherit; }
 input[type="text"], input[type="number"], select {
   width: 100%; min-width: 0; height: 34px; padding: 0 8px;
-  background: #fff; border: 1px solid var(--line); border-radius: 0;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0;
 }
 input[type="range"] { width: 100%; margin: 0; accent-color: var(--ink); }
 input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--ink); }
@@ -55,21 +56,21 @@ input:disabled, select:disabled { opacity: 0.4; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .chip, .btn {
   display: inline-block; padding: 6px 12px; font-size: 14px; line-height: 20px;
-  background: #fff; border: 1px solid var(--line); border-radius: 0;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 0;
   cursor: pointer; text-decoration: none;
 }
 .chip:hover, .btn:hover { border-color: var(--ink); }
-.chip.on, .btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip.on, .btn.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .chip:disabled, .btn:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
 
 .go {
   display: block; width: 100%; padding: 13px; text-align: center; text-decoration: none;
-  background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 0;
+  background: var(--ink); color: var(--paper); border: 1px solid var(--ink); border-radius: 0;
   font-weight: 700; cursor: pointer;
 }
 .go:hover { background: #333; }
-.go:disabled { background: #fff; border-color: var(--line); color: #757575; cursor: default; }
-.go.stop { background: #fff; color: var(--ink); }
+.go:disabled { background: var(--paper); border-color: var(--line); color: #666; cursor: default; }
+.go.stop { background: var(--paper); color: var(--ink); }
 
 .link, .disclose { padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
 .link { text-decoration: underline; text-underline-offset: 2px; }
@@ -78,7 +79,7 @@ input:disabled, select:disabled { opacity: 0.4; }
 
 .drop {
   display: block; padding: 36px 16px; text-align: center; cursor: pointer;
-  border: 1px dashed #888;
+  border: 1px dashed #666;
 }
 .drop:hover, .drop.over { border: 1px solid var(--ink); }
 .drop input { display: none; }
