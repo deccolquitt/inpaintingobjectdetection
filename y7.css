@@ -1,0 +1,110 @@
+/* Shared look for the Y7 tools. The same file is used in every one of them. */
+:root {
+  color-scheme: light;
+  --ink: #000;
+  --dim: #666;
+  --line: #d0d0d0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 15px/1.5 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+
+/* header */
+.top { margin-bottom: 40px; }
+.logo { display: block; height: 72px; width: auto; margin-bottom: 32px; fill: var(--ink); }
+h1 { margin: 0; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.01em; }
+.lede { margin: 6px 0 0; color: var(--dim); }
+
+/* sections */
+.panel { border-top: 1px solid var(--ink); padding: 14px 0 36px; }
+h2 { margin: 0 0 16px; font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; }
+h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+p { margin: 0 0 14px; }
+a { color: inherit; text-underline-offset: 2px; }
+.foot { border-top: 1px solid var(--ink); padding-top: 14px; margin: 0; color: var(--dim); font-size: 13px; }
+
+/* rows: label, control, value */
+.row { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+.lbl { flex: none; width: 120px; }
+.ctl { flex: 1; min-width: 0; display: flex; gap: 8px; align-items: center; }
+.row output { flex: none; width: 48px; text-align: right; font-variant-numeric: tabular-nums; }
+.hint, .help { margin: -4px 0 18px 134px; color: var(--dim); font-size: 13px; }
+.muted, .unit, .dash, .sub, .tag { color: var(--dim); font-size: 13px; font-weight: 400; }
+.unit, .dash { flex: none; }
+
+/* controls */
+button, input, select { font: inherit; color: inherit; }
+input[type="text"], input[type="number"], select {
+  width: 100%; min-width: 0; height: 34px; padding: 0 8px;
+  background: #fff; border: 1px solid var(--line); border-radius: 0;
+}
+input[type="range"] { width: 100%; margin: 0; accent-color: var(--ink); }
+input[type="checkbox"] { width: 16px; height: 16px; margin: 0; flex: none; accent-color: var(--ink); }
+input:disabled, select:disabled { opacity: 0.4; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip, .btn {
+  display: inline-block; padding: 6px 12px; font-size: 14px; line-height: 20px;
+  background: #fff; border: 1px solid var(--line); border-radius: 0;
+  cursor: pointer; text-decoration: none;
+}
+.chip:hover, .btn:hover { border-color: var(--ink); }
+.chip.on, .btn.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip:disabled, .btn:disabled { opacity: 0.4; cursor: default; border-color: var(--line); }
+
+.go {
+  display: block; width: 100%; padding: 13px; text-align: center; text-decoration: none;
+  background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 0;
+  font-weight: 700; cursor: pointer;
+}
+.go:hover { background: #333; }
+.go:disabled { background: #fff; border-color: var(--line); color: #757575; cursor: default; }
+.go.stop { background: #fff; color: var(--ink); }
+
+.link, .disclose { padding: 0; background: none; border: 0; cursor: pointer; text-align: left; }
+.link { text-decoration: underline; text-underline-offset: 2px; }
+.disclose { font-weight: 700; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+
+.drop {
+  display: block; padding: 36px 16px; text-align: center; cursor: pointer;
+  border: 1px dashed #888;
+}
+.drop:hover, .drop.over { border: 1px solid var(--ink); }
+.drop input { display: none; }
+.drop small, .drop .sub { display: block; margin-top: 4px; font-size: 13px; color: var(--dim); }
+
+details { margin: 0 0 18px; }
+summary { cursor: pointer; }
+details[open] > summary { margin-bottom: 16px; }
+
+/* progress and results */
+.actions { display: flex; gap: 8px; margin: 12px 0; }
+.bar { height: 2px; margin: 14px 0 8px; background: var(--line); overflow: hidden; }
+.bar > * { display: block; height: 100%; background: var(--ink); }
+.status, .spec, .clipinfo, .stage { font-size: 13px; color: var(--dim); }
+.status { display: flex; justify-content: space-between; gap: 12px; }
+.status { margin-top: 10px; }
+.status:empty { display: none; }
+.chip::first-letter, .btn::first-letter, .hint::first-letter, .status::first-letter, .status > *::first-letter { text-transform: uppercase; }
+.spec, .clipinfo { margin: 12px 0; }
+.warn, .err, .status.bad { color: var(--ink); font-weight: 700; }
+video, canvas { display: block; max-width: 100%; }
+
+[hidden] { display: none !important; }
+
+@media (max-width: 520px) {
+  .row { flex-wrap: wrap; gap: 6px; }
+  .lbl { width: 100%; }
+  .hint, .help { margin-left: 0; }
+}

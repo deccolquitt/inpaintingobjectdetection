@@ -3,171 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Object Removal · YOLO + inpainting</title>
+<title>Object Removal</title>
+<meta name="description" content="Remove people and objects from a video. Runs in your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="y7.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="page">
 
-<header>
+<header class="top">
+  <svg class="logo" viewBox="0 0 921 1184" role="img" aria-label="Y7"><path fill-rule="evenodd" d="M921 4L693 4L661 102L777 102L716 282L756 406L769 371L782 406ZM880 30L769 351L747 282L820 71L703 71L716 30ZM644 1L588 73L588 1L322 318L59 1L59 73L1 1L1 265L213 528L213 1077L304 1184L301 1164L322 1139L344 1164L341 1184L432 1077L432 528L644 265ZM356 1098L347 1148L331 1129ZM289 1098L314 1129L298 1148ZM72 112L295 380L322 342L353 380L573 112L573 260L361 523L361 1072L322 1118L284 1072L284 523L72 260Z"/></svg>
   <h1>Object Removal</h1>
-  <p class="lede">
-    Drop in a video. Every object is found frame by frame, cut out along its
-    outline, and the background is closed over the gap. Detection and filling
-    both run here, in this tab — the clip never leaves your machine and there
-    is nothing to sign up for.
-  </p>
-  <div class="badges">
-    <span class="badge" id="backendbadge">backend <b id="backend">—</b></span>
-    <span class="badge">yolov8n-seg · 13 MB</span>
-    <span class="badge">mi-gan · 27 MB</span>
-  </div>
+  <p class="lede">Remove people and objects from a video.</p>
 </header>
 
 <main>
 
-  <section>
-    <h2>Clip</h2>
-    <div class="panel">
-      <label class="drop" id="drop">
-        <div id="dropmsg">Drop a video here, or click to choose</div>
-        <div class="sub">mp4, mov or webm · stays on your machine</div>
-        <input type="file" id="file" accept="video/*">
-      </label>
-      <div class="clipinfo" id="clipinfo" hidden></div>
+  <section class="panel">
+    <h2>Video</h2>
+    <label class="drop" id="drop">
+      <b id="dropmsg">Drop a video here</b>
+      <span class="sub">or click to choose</span>
+      <input type="file" id="file" accept="video/*">
+    </label>
+    <div class="clipinfo" id="clipinfo" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>Remove</h2>
+    <div class="row">
+      <label class="lbl" for="classes">What</label>
+      <div class="ctl"><input type="text" id="classes" placeholder="person, car, dog"></div>
+    </div>
+    <p class="help">Leave empty to remove everything it finds.</p>
+    <div class="row">
+      <label class="lbl" for="conf">Confidence</label>
+      <div class="ctl"><input type="range" id="conf" min="0.1" max="0.9" step="0.05" value="0.35"></div><output id="conf_v">0.35</output>
+    </div>
+    <p class="help">Lower finds more, and makes more mistakes.</p>
+    <div class="row">
+      <label class="lbl" for="dilate">Mask grow</label>
+      <div class="ctl"><input type="range" id="dilate" min="0" max="24" step="1" value="6"></div><output id="dilate_v">6 px</output>
+    </div>
+    <p class="help">Raise this if you can still see an edge.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Output</h2>
+    <div class="row">
+      <label class="lbl" for="seconds">Length</label>
+      <div class="ctl"><input type="range" id="seconds" min="1" max="30" step="1" value="5"></div><output id="seconds_v">5 s</output>
+    </div>
+    <p class="help">From the start of the video. Start short, as this is slow.</p>
+    <div class="row">
+      <label class="lbl" for="work">Detail</label>
+      <div class="ctl"><select id="work"><option value="480">Fast · 480 px</option><option value="640" selected>Balanced · 640 px</option><option value="960">Better · 960 px</option><option value="1280">Full · 1280 px</option></select></div>
+    </div>
+    <p class="help">Higher is sharper and slower.</p>
+    <div class="row">
+      <label class="lbl" for="boxes">Outlines</label>
+      <div class="ctl"><label class="check"><input type="checkbox" id="boxes" checked> Show where things were removed</label></div>
+    </div>
+    <div class="row">
+      <label class="lbl" for="audio">Sound</label>
+      <div class="ctl"><label class="check"><input type="checkbox" id="audio" checked> Keep the original sound</label></div>
     </div>
   </section>
 
-  <section>
-    <h2>What to remove</h2>
-    <div class="panel">
-      <div class="row">
-        <label for="classes">Classes</label>
-        <input type="text" id="classes" placeholder="person — or: person, car, dog">
-        <output></output>
-      </div>
-      <p class="help">Which of the 80 COCO classes to take out, comma
-        separated. Leave empty to remove <b>everything</b> the model finds,
-        which is rarely what you want.</p>
-
-      <div class="row">
-        <label for="conf">Confidence</label>
-        <input type="range" id="conf" min="0.1" max="0.9" step="0.05" value="0.35">
-        <output id="conf_v">0.35</output>
-      </div>
-      <p class="help">How sure the detector has to be before something counts.
-        Lower finds more and invents more.</p>
-
-      <div class="row">
-        <label for="dilate">Mask grow</label>
-        <input type="range" id="dilate" min="0" max="24" step="1" value="6">
-        <output id="dilate_v">6 px</output>
-      </div>
-      <p class="help">How far past the outline the mask reaches. An outline
-        lands a pixel or two inside the true edge and knows nothing about
-        motion blur, colour fringing or a contact shadow — leave those behind
-        and you get a faint ghost of what was removed. Raise this if you can
-        still see an edge; lower it if the fill is eating its surroundings.</p>
-    </div>
-  </section>
-
-  <section>
-    <h2>Render</h2>
-    <div class="panel">
-      <div class="row">
-        <label for="seconds">Take the first</label>
-        <input type="range" id="seconds" min="1" max="30" step="1" value="5">
-        <output id="seconds_v">5 s</output>
-      </div>
-      <p class="help">Every frame in that stretch is rendered, at the clip's
-        own rate. Start short — the fill is not fast.</p>
-
-      <div class="row">
-        <label for="work">Fill detail</label>
-        <select id="work">
-          <option value="480">Fast · 480 px</option>
-          <option value="640" selected>Balanced · 640 px</option>
-          <option value="960">Better · 960 px</option>
-          <option value="1280">Full · 1280 px</option>
-        </select>
-        <output></output>
-      </div>
-      <p class="help">The width the detector and the fill actually run at; the
-        result is scaled back up to the clip's real size. This is the main
-        dial — the fill costs per pixel, so 1280 is roughly four times the
-        wait of 640. What comes back is invented background rather than
-        recovered detail, so it survives being scaled up better than you would
-        expect.</p>
-
-      <div class="row">
-        <label for="boxes">Draw outlines</label>
-        <div><input type="checkbox" id="boxes" checked></div>
-        <output></output>
-      </div>
-      <p class="help">The green box and its label, drawn over the result after
-        the fill — so it marks where something was taken out rather than being
-        painted over with it. On by default: seeing what the detector caught
-        is the fastest way to understand a result you did not expect. Uncheck
-        it for a clean export.</p>
-
-      <div class="row">
-        <label for="audio">Keep sound</label>
-        <div><input type="checkbox" id="audio" checked></div>
-        <output></output>
-      </div>
-      <p class="help">Routes the clip's own audio into the recording.</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="actions">
-      <button class="primary" id="go" disabled>Remove</button>
-      <button class="ghost" id="cancel" hidden>Cancel</button>
-    </div>
+  <section class="panel">
+    <h2>Run</h2>
+    <button class="go" id="go" disabled>Remove</button>
+    <div class="actions" id="cancelwrap"><button class="btn" id="cancel" hidden>Cancel</button></div>
     <div class="status" id="status"></div>
-    <div class="progress" hidden id="progresswrap">
+    <div hidden id="progresswrap">
+      <div class="bar"><div id="fill"></div></div>
       <div class="stage" id="stage"></div>
-      <div class="bar"><div class="fill" id="fill"></div></div>
     </div>
   </section>
 
-  <section id="previewsection" hidden>
+  <section class="panel" id="previewsection" hidden>
     <h2>Preview</h2>
-    <div class="panel">
-      <canvas id="preview" width="640" height="360"></canvas>
-    </div>
+    <canvas id="preview" width="640" height="360"></canvas>
   </section>
 
-  <section id="resultsection" hidden>
+  <section class="panel" id="resultsection" hidden>
     <h2>Result</h2>
-    <div class="panel">
-      <video id="result" controls playsinline></video>
-      <div class="actions">
-        <a class="primary" id="download" download hidden>Download</a>
-      </div>
-      <div class="clipinfo" id="resultstats"></div>
-    </div>
+    <video id="result" controls playsinline></video>
+    <div class="actions"><a class="go" id="download" download hidden>Download</a></div>
+    <div class="clipinfo" id="resultstats"></div>
   </section>
 
-  <section>
-    <h2>What to expect</h2>
-    <div class="panel">
-      <p class="help top">
-        Removal works by filling a hole from what surrounds it, so it needs
-        real background to copy. A person crossing a plain wall disappears
-        cleanly. A crowd filling most of the frame does not — there is
-        almost nothing left to fill from, and you get smearing.
-      </p>
-      <p class="help">
-        Each frame is filled on its own, with no knowledge of the frames
-        either side, so where the fill has to invent a lot it invents
-        slightly differently each time and the result shimmers. Models that
-        see several frames at once fix this and are far too heavy to run in
-        a browser. Small objects on quiet backgrounds do not show it.
-      </p>
-    </div>
+  <section class="panel">
+    <h2>About</h2>
+    <p>Works best on small objects against plain backgrounds. Each frame is
+      filled on its own, so large fills can shimmer.</p>
+    <p class="muted">Finds objects with YOLOv8 and fills the gaps with MI-GAN, a
+      40 MB download the first time. Best in Chrome or Edge.
+      <span id="backendbadge">Running on: <span id="backend">not started</span>.</span></p>
   </section>
 
 </main>
+
+<p class="foot">Runs in your browser. Nothing is uploaded.</p>
+</div>
 
 <video id="source" playsinline hidden></video>
 <script type="module" src="app.js"></script>

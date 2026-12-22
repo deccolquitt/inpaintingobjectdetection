@@ -84,7 +84,7 @@ function describeClip() {
   $("clipinfo").innerHTML =
     `<b>${state.file.name}</b> · ${width}×${height} · ${fps.toFixed(2)} fps · `
     + `${duration.toFixed(1)}s · ${(state.file.size / 1e6).toFixed(1)} MB`;
-  $("dropmsg").textContent = "Drop another video, or click to choose";
+  $("dropmsg").textContent = "Drop another video here";
   $("seconds").max = String(Math.max(1, Math.ceil(duration)));
   if (Number($("seconds").value) > duration) {
     $("seconds").value = String(Math.max(1, Math.floor(duration)));
@@ -97,7 +97,7 @@ async function loadFile(file) {
   if (!file.type.startsWith("video/")) {
     return setStatus("that does not look like a video", true);
   }
-  setStatus("reading the clip…");
+  setStatus("Reading the video…");
   state.file = file;
   if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
   state.objectUrl = URL.createObjectURL(file);
@@ -181,8 +181,8 @@ function refreshGo() {
 
 /* ----------------------------------------------------------------- render */
 const STAGE_LABELS = {
-  analyse: "finding and filling",
-  compose: "rebuilding the video",
+  analyse: "Finding and filling",
+  compose: "Rebuilding the video",
 };
 
 function showStage(stage, done, total, note) {
@@ -210,15 +210,15 @@ $("go").addEventListener("click", async () => {
   setStatus("");
 
   try {
-    setStatus("loading the detector…");
+    setStatus("Loading the detector…");
     await loadDetector((note) => setStatus(`${note}…`));
-    setStatus("loading the inpainting model…");
+    setStatus("Loading the fill model…");
     await loadInpainter((note) => setStatus(`${note}…`));
     $("backend").textContent = backendName() === inpaintBackendName()
       ? backendName()
       : `${backendName()} + ${inpaintBackendName()}`;
 
-    setStatus("rendering — this tab has to stay in front");
+    setStatus("Working. Keep this tab in front.");
     const started = performance.now();
     const { blob, stats } = await renderVideo({
       video: source,
@@ -255,7 +255,7 @@ $("go").addEventListener("click", async () => {
       + `(${(elapsed / stats.frames).toFixed(2)}s per frame) · `
       + `${(blob.size / 1e6).toFixed(1)} MB ${extension}`
       + `${stats.hadAudio ? " with sound" : " (silent)"}`;
-    setStatus("done");
+    setStatus("Done");
   } catch (err) {
     setStatus(
       err.message === "cancelled" ? "cancelled" : `it stopped: ${err.message}`,
