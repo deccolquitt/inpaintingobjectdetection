@@ -102,6 +102,11 @@ details[open] > summary { margin-bottom: 16px; }
 .warn, .err, .status.bad { color: var(--ink); font-weight: 700; }
 video, canvas { display: block; max-width: 100%; }
 
+/* before / after loop at the top of the page */
+.example { width: 100%; aspect-ratio: 8 / 3; background: #000; }
+.example-note { display: flex; margin: 6px 0 0; font-size: 13px; color: var(--dim); }
+.example-note span { flex: 1; }
+
 [hidden] { display: none !important; }
 
 @media (max-width: 520px) {
